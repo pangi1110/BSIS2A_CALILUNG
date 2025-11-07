@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Homepage | Lost & Found</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      background: #f4f6f8;
+    }
+    header {
+      background: #3498db;
+      color: white;
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    button {
+      background: #27ae60;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .report-form {
+      width: 90%;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    input, textarea {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      width: 90%;
+      margin: 30px auto;
+    }
+    .card {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>Lost & Found Items</h2>
+    <button onclick="logout()">Logout</button>
+  </header>
+
+  <div class="report-form">
+    <h3>Report Lost/Found Item</h3>
+    <input id="name" placeholder="Item Name" />
+    <textarea id="desc" placeholder="Description"></textarea>
+    <input id="loc" placeholder="Location Found/Lost" />
+    <input id="date" type="date" />
+    <input id="imgFile" type="file" accept="image/*" />
+    <button onclick="reportItem()">Submit</button>
+  </div>
+
+  <div class="grid" id="itemsGrid"></div>
+
+  <script>
+    let items = JSON.parse(localStorage.getItem("items")) || [];
+    const grid = document.getElementById("itemsGrid");
+
+    function renderItems() {
+      grid.innerHTML = "";
+      items.forEach(it => {
+        grid.innerHTML += `
+          <div class="card">
+            <img src="${it.img || 'https://via.placeholder.com/150'}" alt="Item Image">
+            <h4>${it.name}</h4>
+            <p>${it.desc}</p>
+            <small>${it.loc} • ${it.date}</small>
+          </div>`;
+      });
+    }
+
+    function reportItem() {
+      const name = document.getElementById("name").value;
+      const desc = document.getElementById("desc").value;
+      const loc = document.getElementById("loc").value;
+      const date = document.getElementById("date").value;
+      const imgFile = document.getElementById("imgFile").files[0];
+
+      if (!name || !desc || !loc || !date) {
+        alert("Please fill all fields!");
+        return;
+      }
+
+      if (imgFile) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const imgData = e.target.result;
+          saveItem(name, desc, loc, date, imgData);
+        };
+        reader.readAsDataURL(imgFile);
+      } else {
+        saveItem(name, desc, loc, date, "");
+      }
+    }
+
+    function saveItem(name, desc, loc, date, img) {
+      items.push({ name, desc, loc, date, img });
+      localStorage.setItem("items", JSON.stringify(items));
+      renderItems();
+      clearForm();
+    }
+
+    function clearForm() {
+      document.getElementById("name").value = "";
+      document.getElementById("desc").value = "";
+      document.getElementById("loc").value = "";
+      document.getElementById("date").value = "";
+      document.getElementById("imgFile").value = "";
+    }
+
+    function logout() {
+      localStorage.removeItem("loggedUser");
+      window.location.href = "index.html";
+    }
+
+    renderItems();
+  </script>
+</body>
+</html>

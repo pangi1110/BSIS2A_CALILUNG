@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | Lost & Found</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      background: #f4f6f8;
+    }
+    header {
+      background: #3498db;
+      color: white;
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    table {
+      width: 90%;
+      margin: 30px auto;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    th, td {
+      border: 1px solid #eee;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background: #f1f1f1;
+    }
+    button {
+      background: #3498db;
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 2px;
+      font-size: 14px;
+    }
+    button.delete {
+      background: #e74c3c;
+    }
+    button.found {
+      background: #2ecc71;
+    }
+    img {
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>Admin Dashboard</h2>
+    <button onclick="logout()">Logout</button>
+  </header>
+
+  <table id="itemsTable">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Description</th>
+        <th>Location</th>
+        <th>Date</th>
+        <th>Image</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    // Load items reported by users
+    let items = JSON.parse(localStorage.getItem("items")) || [];
+    const tableBody = document.querySelector("#itemsTable tbody");
+
+    function renderItems() {
+      tableBody.innerHTML = "";
+      if (items.length === 0) {
+        tableBody.innerHTML = <tr><td colspan="7">No reports available.</td></tr>;
+        return;
+      }
+
+      items.forEach((it, i) => {
+        tableBody.innerHTML += `
+          <tr>
+            <td>${it.name}</td>
+            <td>${it.desc}</td>
+            <td>${it.loc}</td>
+            <td>${it.date}</td>
+            <td><img src="${it.img}" width="60"></td>
+            <td>${it.status || "Lost"}</td>
+            <td>
+              <button class="found" onclick="markFound(${i})">Mark as Found</button>
+              <button class="delete" onclick="deleteItem(${i})">Delete</button>
+            </td>
+          </tr>`;
+      });
+    }
+
+    function markFound(i) {
+      if (confirm("Mark this item as found?")) {
+        items[i].status = "Found";
+        localStorage.setItem("items", JSON.stringify(items));
+
+        // Notify the user who reported it (simple alert for now)
+        let notifications = JSON.parse(localStorage.getItem("notifications")) || [];
+        notifications.push('Your item "${items[i].name}" has been marked as FOUND by the admin.');
+        localStorage.setItem("notifications", JSON.stringify(notifications));
+
+        alert('User has been notified that "${items[i].name}" is found.');
+        renderItems();
+      }
+    }
+
+    function deleteItem(i) {
+      if (confirm("Are you sure you want to delete this item?")) {
+        items.splice(i, 1);
+        localStorage.setItem("items", JSON.stringify(items));
+        renderItems();
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("loggedUser");
+      window.location.href = "index.html";
+    }
+
+    renderItems();
+  </script>
+</body>
+</html>
